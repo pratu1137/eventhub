@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EventHub — College Event Management</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root {
+  --bg: #0f1117;
+  --bg2: #161b27;
+  --bg3: #1e2535;
+  --bg4: #252d3d;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0f2f8;
+  --text2: #8892a4;
+  --text3: #5a6478;
+  --accent: #4f8ef7;
+  --accent2: #3a7aff;
+  --green: #22c87a;
+  --green2: #17a363;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --pink: #ec4899;
+  --purple: #a855f7;
+  --teal: #14b8a6;
+  --font: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: var(--bg2); } ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+/* NAV */
+.nav { position: fixed; top: 0; left: 0; right: 0; height: 58px; background: rgba(15,17,23,0.92); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 1.5rem; gap: 1rem; z-index: 1000; }
+.nav-logo { font-size: 16px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.nav-logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+.nav-tabs { display: flex; gap: 2px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+.nav-tab { padding: 5px 14px; font-size: 12.5px; font-weight: 500; border: none; background: none; cursor: pointer; border-radius: 7px; color: var(--text2); font-family: var(--font); transition: all 0.2s; white-space: nowrap; }
+.nav-tab.active { background: var(--bg4); color: var(--text); }
+.nav-tab:hover:not(.active) { color: var(--text); }
+.nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.role-switcher { display: flex; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.role-btn { padding: 5px 12px; font-size: 12px; font-weight: 500; border: none; background: none; cursor: pointer; font-family: var(--font); color: var(--text2); transition: all 0.2s; }
+.role-btn.active { background: var(--accent); color: white; }
+.user-avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--purple)); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+/* PAGES */
+.page { display: none; padding: 78px 1.5rem 2rem; max-width: 1100px; margin: 0 auto; }
+.page.active { display: block; animation: fadeUp 0.3s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.page-header { margin-bottom: 1.5rem; }
+.page-title { font-size: 22px; font-weight: 700; margin-bottom: 3px; }
+.page-sub { font-size: 13px; color: var(--text2); }
+
+/* CARDS */
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; }
+.card-title { font-size: 13px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 1rem; }
+
+/* GRID */
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 1.5rem; }
+.grid-2 { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+@media(max-width:700px) { .grid-3{grid-template-columns:1fr 1fr;} .grid-2{grid-template-columns:1fr;} }
+
+/* METRIC */
+.metric { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.2rem; }
+.metric-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+.metric-val { font-size: 26px; font-weight: 700; }
+.metric-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.m-green { color: var(--green); } .m-blue { color: var(--accent); } .m-amber { color: var(--amber); } .m-red { color: var(--red); }
+
+/* BUTTONS */
+.btn { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--border2); background: var(--bg3); color: var(--text); font-family: var(--font); transition: all 0.18s; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { background: var(--bg4); border-color: rgba(255,255,255,0.2); }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--accent); border-color: var(--accent2); color: white; }
+.btn-primary:hover { background: var(--accent2); }
+.btn-green { background: var(--green2); border-color: var(--green); color: white; }
+.btn-green:hover { background: #15a06a; }
+.btn-red { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); color: var(--red); }
+.btn-red:hover { background: rgba(239,68,68,0.25); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
+.btn-icon { width: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 8px; font-size: 14px; }
+
+/* FORMS */
+.form-group { margin-bottom: 1rem; }
+.form-label { font-size: 12px; font-weight: 500; color: var(--text2); display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+.form-input { width: 100%; padding: 9px 12px; border: 1px solid var(--border2); border-radius: 8px; font-size: 13px; background: var(--bg3); color: var(--text); font-family: var(--font); transition: border-color 0.2s; }
+.form-input:focus { outline: none; border-color: var(--accent); }
+.form-input::placeholder { color: var(--text3); }
+select.form-input { cursor: pointer; }
+textarea.form-input { resize: vertical; min-height: 80px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media(max-width:500px) { .form-row{grid-template-columns:1fr;} }
+.char-count { font-size: 11px; color: var(--text3); text-align: right; margin-top: 3px; }
+
+/* BADGES */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-tech { background: rgba(79,142,247,0.15); color: var(--accent); border: 1px solid rgba(79,142,247,0.25); }
+.badge-sports { background: rgba(34,200,122,0.15); color: var(--green); border: 1px solid rgba(34,200,122,0.25); }
+.badge-cultural { background: rgba(236,72,153,0.15); color: var(--pink); border: 1px solid rgba(236,72,153,0.25); }
+.badge-seminar { background: rgba(245,158,11,0.15); color: var(--amber); border: 1px solid rgba(245,158,11,0.25); }
+.badge-open { background: rgba(34,200,122,0.12); color: var(--green); border: 1px solid rgba(34,200,122,0.2); }
+.badge-full { background: rgba(245,158,11,0.12); color: var(--amber); border: 1px solid rgba(245,158,11,0.2); }
+.badge-closed { background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+
+/* PROGRESS */
+.progress { height: 5px; background: var(--bg4); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+
+/* EVENTS LIST */
+.events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.event-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; cursor: pointer; transition: all 0.2s; position: relative; }
+.event-card:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.event-card-banner { height: 6px; width: 100%; }
+.event-card-body { padding: 14px; }
+.event-card-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.event-card-meta { font-size: 12px; color: var(--text2); display: flex; flex-direction: column; gap: 3px; margin: 8px 0; }
+.event-card-meta span { display: flex; align-items: center; gap: 5px; }
+.event-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+/* TABS */
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 1.25rem; }
+.tab-btn { padding: 8px 16px; font-size: 13px; font-weight: 500; border: none; background: none; cursor: pointer; font-family: var(--font); color: var(--text2); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s; }
+.tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+.tab-btn:hover:not(.active) { color: var(--text); }
+
+/* FILTERS */
+.filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.filter-chip { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; border: 1px solid var(--border2); background: var(--bg2); color: var(--text2); cursor: pointer; transition: all 0.2s; }
+.filter-chip.active, .filter-chip:hover { background: var(--accent); border-color: var(--accent); color: white; }
+.search-box { position: relative; flex: 1; max-width: 280px; }
+.search-box input { width: 100%; padding: 7px 12px 7px 34px; border: 1px solid var(--border2); border-radius: 8px; font-size: 13px; background: var(--bg2); color: var(--text); font-family: var(--font); }
+.search-box input:focus { outline: none; border-color: var(--accent); }
+.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; pointer-events: none; }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 2000; align-items: center; justify-content: center; padding: 1rem; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--bg2); border: 1px solid var(--border2); border-radius: 18px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; animation: modalIn 0.25s ease; }
+@keyframes modalIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+.modal-header { padding: 1.25rem 1.25rem 0; display: flex; justify-content: space-between; align-items: flex-start; }
+.modal-title { font-size: 18px; font-weight: 700; }
+.modal-close { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border2); background: var(--bg3); color: var(--text2); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.modal-body { padding: 1rem 1.25rem; }
+.modal-footer { padding: 0 1.25rem 1.25rem; display: flex; gap: 8px; justify-content: flex-end; }
+
+/* QR */
+.qr-container { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 1.5rem; background: white; border-radius: 12px; width: fit-content; margin: 0 auto; }
+.qr-container #qrcode canvas, .qr-container #qrcode img { border-radius: 4px; }
+.ticket-id { font-family: var(--mono); font-size: 12px; color: #333; font-weight: 500; }
+.ticket-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin-bottom: 12px; }
+.ticket-dashed { border-top: 2px dashed var(--border2); margin: 10px 0; position: relative; }
+.ticket-dashed::before,.ticket-dashed::after { content: ''; position: absolute; top: -8px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); }
+.ticket-dashed::before { left: -20px; } .ticket-dashed::after { right: -20px; }
+
+/* ATTENDANCE */
+.attendee-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.attendee-row:last-child { border-bottom: none; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.status-checked { color: var(--green); font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+.status-pending { color: var(--text3); font-size: 12px; display: flex; align-items: center; gap: 4px; }
+
+/* NOTIFICATION */
+.notif { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--bg2); border: 1px solid var(--green); border-radius: 12px; padding: 12px 16px; font-size: 13px; font-weight: 500; color: var(--green); z-index: 9999; display: flex; align-items: center; gap: 8px; animation: slideIn 0.3s ease; max-width: 320px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+.notif.error { border-color: var(--red); color: var(--red); }
+.notif.info { border-color: var(--accent); color: var(--accent); }
+@keyframes slideIn { from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:translateX(0)} }
+
+/* STAR RATING */
+.stars-input { display: flex; gap: 4px; }
+.star-btn { font-size: 22px; cursor: pointer; color: var(--bg4); transition: color 0.1s; }
+.star-btn.lit { color: var(--amber); }
+.stars-display { color: var(--amber); font-size: 13px; }
+
+/* CALENDAR */
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+.cal-header-day { font-size: 11px; color: var(--text3); text-align: center; padding: 4px 0; }
+.cal-cell { aspect-ratio: 1; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; position: relative; transition: background 0.15s; }
+.cal-cell:hover { background: var(--bg3); }
+.cal-cell.today { background: var(--accent); color: white; font-weight: 700; }
+.cal-cell.has-event { background: rgba(34,200,122,0.12); color: var(--green); font-weight: 600; }
+.cal-cell.has-event::after { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--green); position: absolute; bottom: 4px; }
+.cal-cell.empty { opacity: 0; pointer-events: none; }
+
+/* UPLOAD */
+.upload-area { border: 2px dashed var(--border2); border-radius: 10px; padding: 2rem; text-align: center; cursor: pointer; transition: all 0.2s; }
+.upload-area:hover, .upload-area.drag { border-color: var(--accent); background: rgba(79,142,247,0.05); }
+.upload-preview { max-width: 100%; border-radius: 8px; margin-top: 10px; max-height: 140px; object-fit: cover; }
+
+/* WAITLIST */
+.waitlist-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.waitlist-item:last-child { border-bottom: none; }
+.waitlist-pos { width: 26px; height: 26px; border-radius: 50%; background: rgba(245,158,11,0.15); color: var(--amber); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+
+/* REMINDER BADGE */
+.reminder-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.reminder-row:last-child { border-bottom: none; }
+.reminder-status { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; }
+.dot-green { background: var(--green); } .dot-amber { background: var(--amber); } .dot-red { background: var(--red); }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 3rem; color: var(--text3); }
+.empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+
+/* DIVIDER */
+.divider { height: 1px; background: var(--border); margin: 1rem 0; }
+
+/* SCROLL TABLE */
+.table-wrap { overflow-x: auto; }
+table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th { text-align: left; padding: 8px 12px; color: var(--text3); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); }
+.data-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--bg3); }
+
+/* SCAN AREA */
+.scan-box { border: 2px solid var(--accent); border-radius: 12px; padding: 2rem; text-align: center; background: rgba(79,142,247,0.05); }
+.scan-animate { width: 60px; height: 60px; border: 3px solid var(--accent); border-radius: 10px; margin: 0 auto 12px; position: relative; animation: scanPulse 2s infinite; }
+@keyframes scanPulse { 0%,100%{box-shadow:0 0 0 0 rgba(79,142,247,0.4)} 50%{box-shadow:0 0 0 12px rgba(79,142,247,0)} }
+.scan-line { position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: var(--accent); animation: scanLine 1.5s infinite linear; }
+@keyframes scanLine { from{top:5px} to{top:calc(100% - 5px)} }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="nav-logo-dot"></div>
+    EventHub
+  </div>
+  <div class="nav-tabs" id="navTabs"></div>
+  <div class="nav-right">
+    <div class="role-switcher">
+      <button class="role-btn active" onclick="setRole('student')" id="roleStudent">Student</button>
+      <button class="role-btn" onclick="setRole('organizer')" id="roleOrganizer">Organizer</button>
+    </div>
+    <div class="user-avatar" id="userAvatar">RK</div>
+  </div>
+</nav>
+
+<!-- PAGES -->
+<div id="pages">
+  <!-- STUDENT PAGES -->
+  <div id="page-discover" class="page"></div>
+  <div id="page-my-events" class="page"></div>
+  <div id="page-calendar" class="page"></div>
+  <!-- ORGANIZER PAGES -->
+  <div id="page-dashboard" class="page"></div>
+  <div id="page-create" class="page"></div>
+  <div id="page-attendance" class="page"></div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="eventModal" onclick="if(event.target===this)closeModal('eventModal')">
+  <div class="modal" id="eventModalContent"></div>
+</div>
+<div class="modal-overlay" id="ticketModal" onclick="if(event.target===this)closeModal('ticketModal')">
+  <div class="modal" id="ticketModalContent"></div>
+</div>
+<div class="modal-overlay" id="reviewModal" onclick="if(event.target===this)closeModal('reviewModal')">
+  <div class="modal" id="reviewModalContent"></div>
+</div>
+<div class="modal-overlay" id="confirmModal" onclick="if(event.target===this)closeModal('confirmModal')">
+  <div class="modal" id="confirmModalContent"></div>
+</div>
+
+<script>
+// ===================== STATE =====================
+const APP = {
+  role: 'student',
+  page: 'discover',
+  filterCategory: 'All',
+  filterSearch: '',
+  orgTab: 'events',
+  stdMyTab: 'upcoming',
+  attTab: 'list',
+  selAttEvent: null,
+  posterDataURL: null,
+  newEventRating: {},
+  confirmCB: null
+};
+
+// ===================== DATA =====================
+let events = [
+  { id: 1, name: 'TechFest 2025', venue: 'Main Auditorium', date: '2025-04-12', category: 'Tech', capacity: 120, desc: 'Annual technology festival featuring coding competitions, hackathons, and tech talks from industry leaders.', poster: null, createdBy: 'organizer', status: 'open', registrations: [], waitlist: [], reminders: ['24h','1h'], reviews: [{user:'Priya M',rating:5,text:'Amazing event! Loved the hackathon.'},{user:'Dev K',rating:4,text:'Great workshops and networking.'}] },
+  { id: 2, name: 'IPL Watch Party', venue: 'Sports Complex', date: '2025-04-14', category: 'Sports', capacity: 80, desc: 'Watch the IPL match LIVE on big screen with snacks, games, and amazing college vibes!', poster: null, createdBy: 'organizer', status: 'open', registrations: [], waitlist: [], reminders: ['24h'], reviews: [{user:'Rahul S',rating:4,text:'So much fun! Great atmosphere.'}] },
+  { id: 3, name: 'Startup Pitch Day', venue: 'Seminar Hall B', date: '2025-04-18', category: 'Seminar', capacity: 60, desc: 'Students pitch their startup ideas to a panel of investors and entrepreneurs. Best pitch wins seed funding!', poster: null, createdBy: 'organizer', status: 'open', registrations: [], waitlist: [], reminders: ['24h','1h'], reviews: [{user:'Anjali T',rating:5,text:'Incredible pitches. Best event this semester!'}] },
+  { id: 4, name: 'Cultural Night', venue: 'Open Amphitheatre', date: '2025-04-22', category: 'Cultural', capacity: 200, desc: 'A magical evening celebrating diversity through dance, music, drama, and food from across India.', poster: null, createdBy: 'organizer', status: 'open', registrations: [], waitlist: [], reminders: ['24h'], reviews: [] }
+];
+
+// Pre-fill some registrations
+const STUDENT_ID = 'STU-2025-001';
+const STUDENT_NAME = 'Rahul Kumar';
+
+// Add some dummy attendees
+['Priya Mehta','Arjun Singh','Sneha Patel','Dev Rathore','Kiran Joshi','Meera Verma'].forEach((name,i) => {
+  events[0].registrations.push({ studentId:'STU-00'+(i+2), name, email: name.toLowerCase().replace(' ','.'+'@college.edu'), phone:'9876'+String(543210+i), regTime: new Date(Date.now()-86400000*i).toISOString(), checkedIn: i<3, checkInTime: i<3 ? new Date().toISOString() : null, ticketId: 'EVT1-'+String(1000+i) });
+});
+['Pooja Rao','Sahil Khan'].forEach((name,i) => {
+  events[0].waitlist.push({ studentId:'STU-W0'+(i+1), name, email: name.toLowerCase().replace(' ','.'+'@college.edu'), joinTime: new Date().toISOString() });
+});
+['Amit Tiwari','Nisha Gupta','Rohan Das'].forEach((name,i) => {
+  events[1].registrations.push({ studentId:'STU-00'+(i+10), name, email: name.toLowerCase().replace(' ','.'+'@college.edu'), phone:'9876'+String(111110+i), regTime: new Date().toISOString(), checkedIn: i===0, checkInTime: i===0?new Date().toISOString():null, ticketId:'EVT2-'+String(2000+i) });
+});
+
+// ===================== HELPERS =====================
+function getCategoryColor(cat) {
+  return {Tech:'#4f8ef7',Sports:'#22c87a',Cultural:'#ec4899',Seminar:'#f59e0b'}[cat]||'#a855f7';
+}
+function getCategoryClass(cat) {
+  return {Tech:'badge-tech',Sports:'badge-sports',Cultural:'badge-cultural',Seminar:'badge-seminar'}[cat]||'badge-tech';
+}
+function getEventById(id) { return events.find(e=>e.id===id); }
+function formatDate(d) {
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+}
+function getDaysUntil(d) {
+  const diff = new Date(d) - new Date();
+  return Math.ceil(diff/86400000);
+}
+function isRegistered(eventId) {
+  const ev = getEventById(eventId);
+  return ev && ev.registrations.some(r=>r.studentId===STUDENT_ID);
+}
+function isWaitlisted(eventId) {
+  const ev = getEventById(eventId);
+  return ev && ev.waitlist.some(w=>w.studentId===STUDENT_ID);
+}
+function isFull(ev) { return ev.registrations.length >= ev.capacity; }
+function fillPct(ev) { return Math.min(100, Math.round(ev.registrations.length/ev.capacity*100)); }
+function genTicketId(evId) { return 'EVT'+evId+'-'+Math.floor(1000+Math.random()*9000); }
+function initials(name) { return name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase(); }
+function avatarColor(name) {
+  const colors = ['#4f8ef7','#22c87a','#ec4899','#f59e0b','#a855f7','#14b8a6'];
+  return colors[name.charCodeAt(0)%colors.length];
+}
+function showNotif(msg, type='success') {
+  document.querySelectorAll('.notif').forEach(n=>n.remove());
+  const el = document.createElement('div');
+  el.className = `notif ${type}`;
+  el.innerHTML = `<span>${type==='success'?'✓':type==='error'?'✗':'ℹ'}</span> ${msg}`;
+  document.body.appendChild(el);
+  setTimeout(()=>{ el.style.animation='slideIn 0.3s ease reverse'; setTimeout(()=>el.remove(),300); },3000);
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ===================== NAVIGATION =====================
+const studentTabs = [{id:'discover',label:'Discover'},{id:'my-events',label:'My Events'},{id:'calendar',label:'Calendar'}];
+const organizerTabs = [{id:'dashboard',label:'Dashboard'},{id:'create',label:'Create Event'},{id:'attendance',label:'Attendance'}];
+
+function setRole(role) {
+  APP.role = role;
+  APP.page = role==='student'?'discover':'dashboard';
+  document.getElementById('roleStudent').className = 'role-btn'+(role==='student'?' active':'');
+  document.getElementById('roleOrganizer').className = 'role-btn'+(role==='organizer'?' active':'');
+  document.getElementById('userAvatar').textContent = role==='student'?'RK':'OR';
+  renderNav();
+  renderPage();
+}
+
+function navigate(page) {
+  APP.page = page;
+  renderNav();
+  renderPage();
+}
+
+function renderNav() {
+  const tabs = APP.role==='student'?studentTabs:organizerTabs;
+  document.getElementById('navTabs').innerHTML = tabs.map(t=>
+    `<button class="nav-tab ${APP.page===t.id?'active':''}" onclick="navigate('${t.id}')">${t.label}</button>`
+  ).join('');
+}
+
+function renderPage() {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el = document.getElementById('page-'+APP.page);
+  if(!el) return;
+  el.classList.add('active');
+  if(APP.page==='discover') renderDiscover();
+  else if(APP.page==='my-events') renderMyEvents();
+  else if(APP.page==='calendar') renderCalendar();
+  else if(APP.page==='dashboard') renderDashboard();
+  else if(APP.page==='create') renderCreate();
+  else if(APP.page==='attendance') renderAttendance();
+}
+
+// ===================== DISCOVER PAGE =====================
+function renderDiscover() {
+  const el = document.getElementById('page-discover');
+  const filtered = events.filter(ev => {
+    const catOk = APP.filterCategory==='All' || ev.category===APP.filterCategory;
+    const searchOk = !APP.filterSearch || ev.name.toLowerCase().includes(APP.filterSearch.toLowerCase()) || ev.venue.toLowerCase().includes(APP.filterSearch.toLowerCase());
+    return catOk && searchOk;
+  });
+
+  el.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">Discover Events</div>
+      <div class="page-sub">Find and register for upcoming college events</div>
+    </div>
+    <div class="filter-bar">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input type="text" placeholder="Search events..." value="${APP.filterSearch}" oninput="APP.filterSearch=this.value;renderDiscover()" />
+      </div>
+      ${['All','Tech','Sports','Cultural','Seminar'].map(c=>`
+        <div class="filter-chip ${APP.filterCategory===c?'active':''}" onclick="APP.filterCategory='${c}';renderDiscover()">${c}</div>
+      `).join('')}
+    </div>
+    ${filtered.length===0 ? `<div class="empty-state"><div class="icon">🔍</div><p>No events found</p></div>` : `
+    <div class="events-grid">
+      ${filtered.map(ev => renderEventCard(ev)).join('')}
+    </div>`}
+  `;
+}
+
+function renderEventCard(ev) {
+  const reg = isRegistered(ev.id);
+  const wl = isWaitlisted(ev.id);
+  const full = isFull(ev);
+  const days = getDaysUntil(ev.date);
+  const color = getCategoryColor(ev.category);
+  const avgRating = ev.reviews.length ? (ev.reviews.reduce((s,r)=>s+r.rating,0)/ev.reviews.length).toFixed(1) : null;
+
+  return `
+    <div class="event-card" onclick="openEventDetail(${ev.id})">
+      <div class="event-card-banner" style="background:${color}"></div>
+      <div class="event-card-body">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+          <span class="badge ${getCategoryClass(ev.category)}">${ev.category}</span>
+          ${reg?`<span class="badge badge-open">✓ Registered</span>`:wl?`<span class="badge badge-full">Waitlisted</span>`:full?`<span class="badge badge-closed">Full</span>`:days<=3?`<span class="badge" style="background:rgba(239,68,68,0.12);color:var(--red);border:1px solid rgba(239,68,68,0.2)">🔥 ${days}d left</span>`:''}
+        </div>
+        <div class="event-card-title">${ev.name}</div>
+        <div class="event-card-meta">
+          <span>📍 ${ev.venue}</span>
+          <span>📅 ${formatDate(ev.date)}</span>
+        </div>
+        <div class="progress"><div class="progress-fill" style="width:${fillPct(ev)}%;background:${color}"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:4px;">
+          <span>${ev.registrations.length}/${ev.capacity} registered</span>
+          ${avgRating ? `<span style="color:var(--amber)">★ ${avgRating}</span>` : ''}
+        </div>
+        <div class="event-card-footer">
+          <div style="font-size:12px;color:var(--text2);">${days>0?`in ${days} days`:'Today!'}</div>
+          ${reg ? `<button class="btn btn-sm" onclick="event.stopPropagation();openTicket(${ev.id})">🎫 View Ticket</button>` :
+            full && !wl ? `<button class="btn btn-sm" onclick="event.stopPropagation();joinWaitlist(${ev.id})">Join Waitlist</button>` :
+            wl ? `<button class="btn btn-sm btn-red" onclick="event.stopPropagation();leaveWaitlist(${ev.id})">Leave Waitlist</button>` :
+            `<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();registerForEvent(${ev.id})">Register →</button>`}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function openEventDetail(id) {
+  const ev = getEventById(id);
+  const reg = isRegistered(id);
+  const wl = isWaitlisted(id);
+  const full = isFull(ev);
+  const color = getCategoryColor(ev.category);
+  const avgRating = ev.reviews.length ? (ev.reviews.reduce((s,r)=>s+r.rating,0)/ev.reviews.length).toFixed(1) : null;
+
+  document.getElementById('eventModalContent').innerHTML = `
+    <div style="height:6px;background:${color};border-radius:18px 18px 0 0"></div>
+    <div class="modal-header">
+      <div>
+        <span class="badge ${getCategoryClass(ev.category)}" style="margin-bottom:6px;">${ev.category}</span>
+        <div class="modal-title">${ev.name}</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('eventModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      ${ev.poster ? `<img src="${ev.poster}" style="width:100%;border-radius:10px;margin-bottom:12px;max-height:180px;object-fit:cover;" />` : ''}
+      <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:14px;">${ev.desc}</p>
+      <table style="width:100%;font-size:13px;margin-bottom:14px;">
+        <tr><td style="color:var(--text3);padding:4px 0;width:80px;">📍 Venue</td><td style="font-weight:500;">${ev.venue}</td></tr>
+        <tr><td style="color:var(--text3);padding:4px 0;">📅 Date</td><td style="font-weight:500;">${formatDate(ev.date)}</td></tr>
+        <tr><td style="color:var(--text3);padding:4px 0;">👥 Seats</td><td><span style="color:${full?'var(--amber)':'var(--green)'};font-weight:500;">${ev.capacity - ev.registrations.length} remaining</span></td></tr>
+        ${ev.waitlist.length?`<tr><td style="color:var(--text3);padding:4px 0;">⏳ Waitlist</td><td>${ev.waitlist.length} waiting</td></tr>`:''}
+      </table>
+      <div class="progress" style="margin-bottom:14px;height:7px;"><div class="progress-fill" style="width:${fillPct(ev)}%;background:${color}"></div></div>
+      ${ev.reviews.length ? `
+        <div class="card-title" style="font-size:12px;color:var(--text3);margin-bottom:8px;">REVIEWS ${avgRating?`★ ${avgRating}`:''}</div>
+        ${ev.reviews.slice(0,2).map(r=>`
+          <div style="padding:8px 0;border-bottom:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+              <span style="font-size:12px;font-weight:500;">${r.user}</span>
+              <span class="stars-display">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
+            </div>
+            <p style="font-size:12px;color:var(--text2);font-style:italic;">"${r.text}"</p>
+          </div>
+        `).join('')}
+      ` : ''}
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('eventModal')">Close</button>
+      ${reg ? `<button class="btn btn-green" onclick="closeModal('eventModal');openTicket(${ev.id})">🎫 View Ticket</button>` :
+        wl ? `<button class="btn btn-red" onclick="leaveWaitlist(${ev.id});closeModal('eventModal')">Leave Waitlist</button>` :
+        full ? `<button class="btn btn-primary" onclick="joinWaitlist(${ev.id});closeModal('eventModal')">Join Waitlist</button>` :
+        `<button class="btn btn-primary" onclick="registerForEvent(${ev.id});closeModal('eventModal')">Register Now →</button>`}
+    </div>
+  `;
+  openModal('eventModal');
+}
+
+// ===================== REGISTRATION =====================
+function registerForEvent(id) {
+  const ev = getEventById(id);
+  if(!ev) return;
+  if(isFull(ev)) { joinWaitlist(id); return; }
+  if(isRegistered(id)) { showNotif('Already registered!','info'); return; }
+  const ticketId = genTicketId(ev.id);
+  ev.registrations.push({
+    studentId: STUDENT_ID,
+    name: STUDENT_NAME,
+    email: 'rahul.kumar@college.edu',
+    phone: '9876543210',
+    regTime: new Date().toISOString(),
+    checkedIn: false,
+    checkInTime: null,
+    ticketId
+  });
+  showNotif(`Registered for ${ev.name}! Check your ticket.`);
+  renderDiscover();
+  scheduleReminderNotif(ev);
+}
+
+function joinWaitlist(id) {
+  const ev = getEventById(id);
+  if(isWaitlisted(id)) { showNotif('Already on waitlist!','info'); return; }
+  if(isRegistered(id)) { showNotif('Already registered!','info'); return; }
+  ev.waitlist.push({ studentId: STUDENT_ID, name: STUDENT_NAME, email:'rahul.kumar@college.edu', joinTime: new Date().toISOString() });
+  showNotif(`Added to waitlist for ${ev.name}! You're #${ev.waitlist.length}`,'info');
+  renderDiscover();
+}
+
+function leaveWaitlist(id) {
+  const ev = getEventById(id);
+  ev.waitlist = ev.waitlist.filter(w=>w.studentId!==STUDENT_ID);
+  showNotif('Removed from waitlist');
+  renderDiscover();
+}
+
+function scheduleReminderNotif(ev) {
+  setTimeout(()=>{
+    showNotif(`⏰ Reminder: ${ev.name} is tomorrow!`,'info');
+  }, 8000);
+}
+
+// ===================== TICKET =====================
+function openTicket(id) {
+  const ev = getEventById(id);
+  const reg = ev.registrations.find(r=>r.studentId===STUDENT_ID);
+  if(!reg) return;
+  const color = getCategoryColor(ev.category);
+
+  document.getElementById('ticketModalContent').innerHTML = `
+    <div class="modal-header">
+      <div class="modal-title">🎫 Event Ticket</div>
+      <button class="modal-close" onclick="closeModal('ticketModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="ticket-card">
+        <div style="height:4px;background:${color};border-radius:2px;margin-bottom:14px;"></div>
+        <div style="font-size:17px;font-weight:700;margin-bottom:4px;">${ev.name}</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:12px;">${ev.venue} · ${formatDate(ev.date)}</div>
+        <div class="ticket-dashed"></div>
+        <div style="margin-top:12px;display:flex;gap:16px;">
+          <div>
+            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;margin-bottom:2px;">Name</div>
+            <div style="font-size:13px;font-weight:500;">${reg.name}</div>
+          </div>
+          <div>
+            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;margin-bottom:2px;">Ticket ID</div>
+            <div style="font-size:13px;font-weight:500;font-family:var(--mono);">${reg.ticketId}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:10px;">
+          <div class="dot ${reg.checkedIn?'dot-green':'dot-amber'}"></div>
+          <span style="font-size:12px;color:var(--text2);">${reg.checkedIn?'✓ Checked In':'Pending check-in'}</span>
+        </div>
+      </div>
+      <div class="qr-container">
+        <div id="qrcode"></div>
+        <div class="ticket-id">${reg.ticketId}</div>
+        <div style="font-size:11px;color:#666;">Show at entry for scan</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('ticketModal')">Close</button>
+      <button class="btn btn-primary" onclick="downloadTicket()">⬇ Download</button>
+    </div>
+  `;
+  openModal('ticketModal');
+  setTimeout(()=>{
+    const el = document.getElementById('qrcode');
+    if(el && typeof QRCode !== 'undefined') {
+      new QRCode(el, { text: reg.ticketId+'|'+STUDENT_ID+'|'+id, width:130, height:130, colorDark:'#0f1117', colorLight:'#ffffff' });
+    } else if(el) {
+      el.innerHTML = `<div style="width:130px;height:130px;background:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;color:#333;text-align:center;padding:8px;">${reg.ticketId}</div>`;
+    }
+  },200);
+}
+
+function downloadTicket() {
+  showNotif('Ticket saved to downloads!');
+}
+
+// ===================== MY EVENTS =====================
+function renderMyEvents() {
+  const el = document.getElementById('page-my-events');
+  const myRegs = events.filter(e=>isRegistered(e.id));
+  const myWl = events.filter(e=>isWaitlisted(e.id));
+
+  el.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">My Events</div>
+      <div class="page-sub">Your registrations, tickets, and history</div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn ${APP.stdMyTab==='upcoming'?'active':''}" onclick="APP.stdMyTab='upcoming';renderMyEvents()">Upcoming (${myRegs.length})</button>
+      <button class="tab-btn ${APP.stdMyTab==='waitlist'?'active':''}" onclick="APP.stdMyTab='waitlist';renderMyEvents()">Waitlist (${myWl.length})</button>
+      <button class="tab-btn ${APP.stdMyTab==='reviews'?'active':''}" onclick="APP.stdMyTab='reviews';renderMyEvents()">Reviews</button>
+    </div>
+    ${APP.stdMyTab==='upcoming' ? renderMyUpcoming(myRegs) :
+      APP.stdMyTab==='waitlist' ? renderMyWaitlist(myWl) :
+      renderMyReviews(myRegs)}
+  `;
+}
+
+function renderMyUpcoming(evts) {
+  if(!evts.length) return `<div class="empty-state"><div class="icon">📭</div><p>No registrations yet. <a href="#" onclick="navigate('discover');return false" style="color:var(--accent)">Discover events →</a></p></div>`;
+  return evts.map(ev => {
+    const reg = ev.registrations.find(r=>r.studentId===STUDENT_ID);
+    const color = getCategoryColor(ev.category);
+    const days = getDaysUntil(ev.date);
+    return `
+      <div class="card" style="margin-bottom:14px;border-left:3px solid ${color};">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+          <div>
+            <div style="font-size:15px;font-weight:600;margin-bottom:3px;">${ev.name}</div>
+            <div style="font-size:12px;color:var(--text2);">📍 ${ev.venue} · 📅 ${formatDate(ev.date)}</div>
+          </div>
+          <span class="badge ${getCategoryClass(ev.category)}">${ev.category}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div id="qr-mini-${ev.id}" style="flex-shrink:0;"></div>
+          <div style="flex:1;">
+            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;margin-bottom:2px;">Ticket ID</div>
+            <div style="font-size:13px;font-weight:500;font-family:var(--mono);color:var(--accent);">${reg?reg.ticketId:'—'}</div>
+            <div style="margin-top:8px;display:flex;align-items:center;gap:5px;">
+              <div class="dot ${reg&&reg.checkedIn?'dot-green':'dot-amber'}"></div>
+              <span style="font-size:12px;color:var(--text2);">${reg&&reg.checkedIn?'Checked In':'Not checked in yet'}</span>
+            </div>
+            ${days>0?`<div style="font-size:11px;color:var(--text3);margin-top:4px;">${days} days to go</div>`:`<div style="font-size:11px;color:var(--amber);margin-top:4px;">Event is today! 🎉</div>`}
+            <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-primary" onclick="openTicket(${ev.id})">🎫 Full Ticket</button>
+              <button class="btn btn-sm" onclick="cancelRegistration(${ev.id})">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('') + `<script>
+    setTimeout(()=>{
+      ${evts.map(ev=>{
+        const reg = ev.registrations.find(r=>r.studentId===STUDENT_ID);
+        if(!reg) return '';
+        return `
+          (function(){
+            var el=document.getElementById('qr-mini-${ev.id}');
+            if(!el) return;
+            if(typeof QRCode!=='undefined'){
+              new QRCode(el,{text:'${reg.ticketId}',width:68,height:68,colorDark:'#0f1117',colorLight:'#fff'});
+            } else {
+              el.innerHTML='<div style="width:68px;height:68px;background:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:8px;font-family:monospace;color:#333;text-align:center;padding:4px;">${reg.ticketId}</div>';
+            }
+          })();
+        `;
+      }).join('')}
+    },300);
+  <\/script>`;
+}
+
+function renderMyWaitlist(evts) {
+  if(!evts.length) return `<div class="empty-state"><div class="icon">⏳</div><p>You're not on any waitlists</p></div>`;
+  return `<div class="card">
+    <div class="card-title">Your Waitlist Positions</div>
+    ${evts.map(ev=>{
+      const pos = ev.waitlist.findIndex(w=>w.studentId===STUDENT_ID)+1;
+      return `
+        <div class="waitlist-item">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="waitlist-pos">#${pos}</div>
+            <div>
+              <div style="font-size:14px;font-weight:500;">${ev.name}</div>
+              <div style="font-size:12px;color:var(--text2);">${formatDate(ev.date)}</div>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-red" onclick="leaveWaitlist(${ev.id});renderMyEvents()">Leave</button>
+        </div>
+      `;
+    }).join('')}
+  </div>`;
+}
+
+function renderMyReviews(evts) {
+  if(!evts.length) return `<div class="empty-state"><div class="icon">⭐</div><p>Register for events to leave reviews</p></div>`;
+  return `<div style="display:flex;flex-direction:column;gap:12px;">
+    ${evts.map(ev=>{
+      const existing = ev.reviews.find(r=>r.user===STUDENT_NAME);
+      return `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div style="font-size:15px;font-weight:600;">${ev.name}</div>
+            <span class="badge ${getCategoryClass(ev.category)}">${ev.category}</span>
+          </div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:12px;">${formatDate(ev.date)}</div>
+          ${existing ? `
+            <div style="background:var(--bg3);border-radius:8px;padding:10px;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                <span class="stars-display">${'★'.repeat(existing.rating)}${'☆'.repeat(5-existing.rating)}</span>
+                <span style="font-size:12px;color:var(--text2);">Your rating</span>
+              </div>
+              <p style="font-size:13px;font-style:italic;color:var(--text2);">"${existing.text}"</p>
+            </div>
+          ` : `<button class="btn btn-primary btn-sm" onclick="openReviewModal(${ev.id})">Write a Review ★</button>`}
+        </div>
+      `;
+    }).join('')}
+  </div>`;
+}
+
+function cancelRegistration(id) {
+  showConfirm('Cancel Registration?', 'Are you sure you want to cancel your registration? Your spot will be given to the next person on the waitlist.', ()=>{
+    const ev = getEventById(id);
+    ev.registrations = ev.registrations.filter(r=>r.studentId!==STUDENT_ID);
+    if(ev.waitlist.length>0) {
+      const next = ev.waitlist.shift();
+      ev.registrations.push({...next, regTime:new Date().toISOString(),checkedIn:false,checkInTime:null,ticketId:genTicketId(ev.id)});
+      showNotif(`Registration cancelled. Waitlist spot given to ${next.name}`);
+    } else {
+      showNotif('Registration cancelled');
+    }
+    renderMyEvents();
+  });
+}
+
+// ===================== REVIEW MODAL =====================
+let _reviewTarget = null;
+let _reviewRating = 0;
+
+function openReviewModal(id) {
+  _reviewTarget = id;
+  _reviewRating = 0;
+  const ev = getEventById(id);
+  document.getElementById('reviewModalContent').innerHTML = `
+    <div class="modal-header">
+      <div class="modal-title">Review: ${ev.name}</div>
+      <button class="modal-close" onclick="closeModal('reviewModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:14px;">
+        <div style="font-size:13px;color:var(--text2);margin-bottom:8px;">Your Rating</div>
+        <div class="stars-input" id="starInput">
+          ${[1,2,3,4,5].map(n=>`<span class="star-btn" onclick="setReviewRating(${n})" onmouseover="hoverStars(${n})" onmouseout="unhoverStars()">★</span>`).join('')}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your Review</label>
+        <textarea class="form-input" id="reviewText" placeholder="Share your experience..." rows="3"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('reviewModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitReview()">Submit Review</button>
+    </div>
+  `;
+  openModal('reviewModal');
+}
+
+function hoverStars(n) {
+  document.querySelectorAll('#starInput .star-btn').forEach((s,i)=>{ s.style.color = i<n?'var(--amber)':'var(--bg4)'; });
+}
+function unhoverStars() {
+  document.querySelectorAll('#starInput .star-btn').forEach((s,i)=>{ s.style.color = i<_reviewRating?'var(--amber)':'var(--bg4)'; });
+}
+function setReviewRating(n) {
+  _reviewRating = n;
+  unhoverStars();
+}
+function submitReview() {
+  if(_reviewRating===0) { showNotif('Please select a rating','error'); return; }
+  const text = document.getElementById('reviewText').value.trim();
+  if(!text) { showNotif('Please write a review','error'); return; }
+  const ev = getEventById(_reviewTarget);
+  ev.reviews.push({ user: STUDENT_NAME, rating: _reviewRating, text });
+  closeModal('reviewModal');
+  showNotif('Review submitted! Thank you.');
+  renderMyEvents();
+}
+
+// ===================== CALENDAR =====================
+function renderCalendar() {
+  const el = document.getElementById('page-calendar');
+  const eventDays = events.map(e=>new Date(e.date).getDate());
+  const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const today = new Date();
+  const firstDay = new Date(today.getFullYear(), today.getMonth(), 1).getDay();
+  const daysInMonth = new Date(today.getFullYear(), today.getMonth()+1, 0).getDate();
+  const monthName = today.toLocaleString('default',{month:'long'});
+
+  el.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">📅 ${monthName} ${today.getFullYear()}</div>
+      <div class="page-sub">All events at a glance</div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="cal-grid" style="margin-bottom:6px;">
+          ${dayNames.map(d=>`<div class="cal-header-day">${d}</div>`).join('')}
+        </div>
+        <div class="cal-grid">
+          ${Array(firstDay).fill('<div class="cal-cell empty">.</div>').join('')}
+          ${Array.from({length:daysInMonth},(_,i)=>{
+            const d = i+1;
+            const hasEv = eventDays.includes(d);
+            const isTd = d===today.getDate();
+            return `<div class="cal-cell ${isTd?'today':hasEv?'has-event':''}" onclick="${hasEv?`filterByDate(${d})`:'void 0'}" title="${hasEv?'Event on this day':''}">${d}</div>`;
+          }).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="card-title" style="font-size:12px;color:var(--text3);margin-bottom:10px;">UPCOMING EVENTS</div>
+        ${events.map(ev=>{
+          const reg = isRegistered(ev.id);
+          const color = getCategoryColor(ev.category);
+          const days = getDaysUntil(ev.date);
+          return `
+            <div class="card" style="margin-bottom:10px;border-left:3px solid ${color};cursor:pointer;" onclick="openEventDetail(${ev.id})">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div style="font-size:14px;font-weight:500;">${ev.name}</div>
+                ${reg?`<span class="badge badge-open" style="font-size:10px;">✓</span>`:''}
+              </div>
+              <div style="font-size:12px;color:var(--text2);margin-top:3px;">📅 ${formatDate(ev.date)} · ${days>0?days+' days away':'Today'}</div>
+              <div style="font-size:12px;color:var(--text2);">📍 ${ev.venue}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ===================== ORGANIZER DASHBOARD =====================
+function renderDashboard() {
+  const el = document.getElementById('page-dashboard');
+  const totalReg = events.reduce((s,e)=>s+e.registrations.length,0);
+  const totalCap = events.reduce((s,e)=>s+e.capacity,0);
+  const totalCheckedIn = events.reduce((s,e)=>s+e.registrations.filter(r=>r.checkedIn).length,0);
+  const avgFill = Math.round(totalReg/totalCap*100);
+
+  el.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">Organizer Dashboard</div>
+      <div class="page-sub">Manage events, track attendance, view analytics</div>
+    </div>
+    <div class="grid-3">
+      <div class="metric"><div class="metric-label">Total Events</div><div class="metric-val m-blue">${events.length}</div><div class="metric-sub">Active this semester</div></div>
+      <div class="metric"><div class="metric-label">Registrations</div><div class="metric-val m-green">${totalReg}</div><div class="metric-sub">${avgFill}% avg fill rate</div></div>
+      <div class="metric"><div class="metric-label">Checked In</div><div class="metric-val m-amber">${totalCheckedIn}</div><div class="metric-sub">Across all events</div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn ${APP.orgTab==='events'?'active':''}" onclick="APP.orgTab='events';renderDashboard()">All Events</button>
+      <button class="tab-btn ${APP.orgTab==='analytics'?'active':''}" onclick="APP.orgTab='analytics';renderDashboard()">Analytics</button>
+      <button class="tab-btn ${APP.orgTab==='reminders'?'active':''}" onclick="APP.orgTab='reminders';renderDashboard()">Reminders</button>
+    </div>
+    ${APP.orgTab==='events' ? renderOrgEvents() : APP.orgTab==='analytics' ? renderOrgAnalytics() : renderOrgReminders()}
+  `;
+}
+
+function renderOrgEvents() {
+  return `
+    <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+      <button class="btn btn-primary" onclick="navigate('create')">+ New Event</button>
+    </div>
+    ${events.map(ev=>{
+      const color = getCategoryColor(ev.category);
+      const pct = fillPct(ev);
+      const avgRating = ev.reviews.length?(ev.reviews.reduce((s,r)=>s+r.rating,0)/ev.reviews.length).toFixed(1):null;
+      return `
+        <div class="card" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+            <div style="display:flex;gap:10px;align-items:flex-start;flex:1;">
+              <div style="width:4px;height:48px;border-radius:2px;background:${color};flex-shrink:0;margin-top:2px;"></div>
+              <div style="flex:1;">
+                <div style="font-size:15px;font-weight:600;margin-bottom:2px;">${ev.name}</div>
+                <div style="font-size:12px;color:var(--text2);">📍 ${ev.venue} · 📅 ${formatDate(ev.date)}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+              <button class="btn btn-sm" onclick="APP.selAttEvent=${ev.id};navigate('attendance')">Attendance</button>
+              <button class="btn btn-sm btn-red" onclick="deleteEvent(${ev.id})">Delete</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:20px;font-size:12px;color:var(--text2);margin-bottom:8px;flex-wrap:wrap;">
+            <span>👥 ${ev.registrations.length}/${ev.capacity} registered</span>
+            <span>✓ ${ev.registrations.filter(r=>r.checkedIn).length} checked in</span>
+            <span>⏳ ${ev.waitlist.length} waitlist</span>
+            ${avgRating?`<span>★ ${avgRating} avg rating</span>`:''}
+          </div>
+          <div class="progress"><div class="progress-fill" style="width:${pct}%;background:${color}"></div></div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px;">${pct}% capacity filled</div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+function renderOrgAnalytics() {
+  const catData = {};
+  events.forEach(ev=>{ catData[ev.category]=(catData[ev.category]||0)+ev.registrations.length; });
+  const maxCat = Math.max(...Object.values(catData));
+  const totalReviews = events.reduce((s,e)=>s+e.reviews.length,0);
+  const avgOverall = totalReviews ? (events.reduce((s,e)=>s+e.reviews.reduce((r,rv)=>r+rv.rating,0),0)/totalReviews).toFixed(1) : 'N/A';
+
+  return `
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Registrations by Category</div>
+        ${Object.entries(catData).map(([cat,n])=>`
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+              <span class="badge ${getCategoryClass(cat)}">${cat}</span>
+              <span style="color:var(--text2);">${n} students</span>
+            </div>
+            <div class="progress" style="height:8px;"><div class="progress-fill" style="width:${Math.round(n/maxCat*100)}%;background:${getCategoryColor(cat)}"></div></div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="card">
+        <div class="card-title">Fill Rate per Event</div>
+        ${events.map(ev=>`
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+              <span>${ev.name.split(' ').slice(0,2).join(' ')}</span>
+              <span style="color:var(--text2);">${fillPct(ev)}%</span>
+            </div>
+            <div class="progress"><div class="progress-fill" style="width:${fillPct(ev)}%;background:${getCategoryColor(ev.category)}"></div></div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px;">
+      <div class="card-title">Feedback Summary — Overall Avg: <span style="color:var(--amber)">★ ${avgOverall}</span></div>
+      ${events.filter(e=>e.reviews.length).map(ev=>{
+        const avg = (ev.reviews.reduce((s,r)=>s+r.rating,0)/ev.reviews.length).toFixed(1);
+        return `
+          <div class="reminder-row">
+            <span style="font-weight:500;">${ev.name}</span>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:12px;color:var(--text2);">${ev.reviews.length} reviews</span>
+              <span class="stars-display">★ ${avg}</span>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderOrgReminders() {
+  return `
+    <div class="card">
+      <div class="card-title">Scheduled Reminders</div>
+      ${events.map(ev=>`
+        <div class="reminder-row">
+          <div>
+            <div style="font-size:14px;font-weight:500;">${ev.name}</div>
+            <div style="font-size:11px;color:var(--text3);">${formatDate(ev.date)} · ${ev.reminders.join(', ')} before</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
+            ${ev.reminders.map(r=>`
+              <div class="reminder-status"><div class="dot dot-green"></div><span style="color:var(--green);">Email+SMS ${r}</span></div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="card" style="margin-top:12px;">
+      <div class="card-title">Send Manual Reminder</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Event</label>
+          <select class="form-input" id="reminderEvt">
+            ${events.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Channel</label>
+          <select class="form-input" id="reminderCh">
+            <option>Email + SMS</option>
+            <option>Email Only</option>
+            <option>SMS Only</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="sendManualReminder()">Send Reminder Now</button>
+    </div>
+  `;
+}
+
+function sendManualReminder() {
+  const evId = parseInt(document.getElementById('reminderEvt').value);
+  const ch = document.getElementById('reminderCh').value;
+  const ev = getEventById(evId);
+  showNotif(`${ch} reminder sent to ${ev.registrations.length} attendees for ${ev.name}!`);
+}
+
+function deleteEvent(id) {
+  showConfirm('Delete Event?', 'This will permanently delete the event and all registrations.', ()=>{
+    events = events.filter(e=>e.id!==id);
+    showNotif('Event deleted');
+    renderDashboard();
+  });
+}
+
+// ===================== CREATE EVENT =====================
+function renderCreate() {
+  const el = document.getElementById('page-create');
+  el.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">Create New Event</div>
+      <div class="page-sub">Fill in details and publish. QR tickets + reminders auto-setup.</div>
+    </div>
+    <div class="card" style="max-width:600px;">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Event Name *</label>
+          <input class="form-input" id="ce-name" placeholder="e.g. Annual Tech Summit" maxlength="50" oninput="document.getElementById('ce-name-cnt').textContent=this.value.length+'/50'"/>
+          <div class="char-count" id="ce-name-cnt">0/50</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <select class="form-input" id="ce-cat">
+            <option>Tech</option><option>Sports</option><option>Cultural</option><option>Seminar</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description *</label>
+        <textarea class="form-input" id="ce-desc" placeholder="Describe your event..." rows="3" maxlength="300" oninput="document.getElementById('ce-desc-cnt').textContent=this.value.length+'/300'"></textarea>
+        <div class="char-count" id="ce-desc-cnt">0/300</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Date *</label>
+          <input class="form-input" id="ce-date" type="date" min="${new Date().toISOString().split('T')[0]}"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Venue *</label>
+          <input class="form-input" id="ce-venue" placeholder="e.g. Main Auditorium"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Capacity *</label>
+          <input class="form-input" id="ce-cap" type="number" min="1" max="5000" placeholder="100"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reminders</label>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;"><input type="checkbox" id="rem-24" checked/> 24h before</label>
+            <label style="display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;"><input type="checkbox" id="rem-1"/> 1h before</label>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Event Poster</label>
+        <div class="upload-area" id="uploadArea" onclick="document.getElementById('posterInput').click()" ondrop="handleDrop(event)" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')">
+          <div style="font-size:24px;margin-bottom:6px;">🖼️</div>
+          <div style="font-size:13px;color:var(--text2);">Click or drag & drop image</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px;">PNG, JPG up to 5MB</div>
+          <img id="posterPreview" style="display:none;" class="upload-preview"/>
+        </div>
+        <input type="file" id="posterInput" accept="image/*" style="display:none" onchange="handlePosterUpload(event)"/>
+      </div>
+      <div style="background:rgba(79,142,247,0.08);border:1px solid rgba(79,142,247,0.2);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--accent);margin-bottom:1rem;">
+        ℹ️ After publishing: QR tickets auto-generated for each registrant, email/SMS reminders auto-scheduled.
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="publishEvent()">🚀 Publish Event</button>
+        <button class="btn btn-green" onclick="previewEvent()">👁 Preview</button>
+        <button class="btn" onclick="navigate('dashboard')">Cancel</button>
+      </div>
+    </div>
+  `;
+}
+
+function handlePosterUpload(evt) {
+  const file = evt.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    APP.posterDataURL = e.target.result;
+    const prev = document.getElementById('posterPreview');
+    prev.src = e.target.result;
+    prev.style.display = 'block';
+    document.getElementById('uploadArea').querySelector('div').style.display='none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleDrop(evt) {
+  evt.preventDefault();
+  document.getElementById('uploadArea').classList.remove('drag');
+  const file = evt.dataTransfer.files[0];
+  if(file && file.type.startsWith('image/')) {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    document.getElementById('posterInput').files = dt.files;
+    handlePosterUpload({target:{files:[file]}});
+  }
+}
+
+function publishEvent() {
+  const name = document.getElementById('ce-name').value.trim();
+  const cat = document.getElementById('ce-cat').value;
+  const desc = document.getElementById('ce-desc').value.trim();
+  const date = document.getElementById('ce-date').value;
+  const venue = document.getElementById('ce-venue').value.trim();
+  const cap = parseInt(document.getElementById('ce-cap').value);
+
+  if(!name || !desc || !date || !venue || !cap) { showNotif('Please fill all required fields','error'); return; }
+  if(cap<1) { showNotif('Capacity must be at least 1','error'); return; }
+
+  const reminders = [];
+  if(document.getElementById('rem-24').checked) reminders.push('24h');
+  if(document.getElementById('rem-1').checked) reminders.push('1h');
+
+  const newEv = {
+    id: Date.now(),
+    name, category: cat, desc, date, venue, capacity: cap,
+    poster: APP.posterDataURL || null,
+    createdBy: 'organizer',
+    status: 'open',
+    registrations: [],
+    waitlist: [],
+    reminders,
+    reviews: []
+  };
+  events.unshift(newEv);
+  APP.posterDataURL = null;
+  showNotif(`"${name}" published! Reminders scheduled.`);
+  navigate('dashboard');
+}
+
+function previewEvent() {
+  const name = document.getElementById('ce-name').value.trim() || 'Untitled Event';
+  const cat = document.getElementById('ce-cat').value;
+  const desc = document.getElementById('ce-desc').value.trim() || 'No description yet.';
+  const date = document.getElementById('ce-date').value || new Date().toISOString().split('T')[0];
+  const venue = document.getElementById('ce-venue').value.trim() || 'TBD';
+  const cap = parseInt(document.getElementById('ce-cap').value)||100;
+  const color = getCategoryColor(cat);
+
+  document.getElementById('eventModalContent').innerHTML = `
+    <div style="height:6px;background:${color};border-radius:18px 18px 0 0"></div>
+    <div class="modal-header">
+      <div>
+        <span class="badge ${getCategoryClass(cat)}" style="margin-bottom:6px;">${cat}</span>
+        <div class="modal-title">${name} <span style="font-size:13px;color:var(--amber);font-weight:400;">(Preview)</span></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('eventModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      ${APP.posterDataURL ? `<img src="${APP.posterDataURL}" style="width:100%;border-radius:10px;margin-bottom:12px;max-height:180px;object-fit:cover;" />` : ''}
+      <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:14px;">${desc}</p>
+      <table style="width:100%;font-size:13px;">
+        <tr><td style="color:var(--text3);padding:4px 0;width:80px;">📍 Venue</td><td style="font-weight:500;">${venue}</td></tr>
+        <tr><td style="color:var(--text3);padding:4px 0;">📅 Date</td><td style="font-weight:500;">${formatDate(date)}</td></tr>
+        <tr><td style="color:var(--text3);padding:4px 0;">👥 Seats</td><td style="color:var(--green);font-weight:500;">${cap} seats</td></tr>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('eventModal')">Close Preview</button>
+      <button class="btn btn-primary" onclick="closeModal('eventModal');publishEvent()">Publish Now</button>
+    </div>
+  `;
+  openModal('eventModal');
+}
+
+// ===================== ATTENDANCE =====================
+function renderAttendance() {
+  const el = document.getElementById('page-attendance');
+  const selId = APP.selAttEvent || events[0].id;
+  const ev = getEventById(selId);
+  const checkedIn = ev.registrations.filter(r=>r.checkedIn).length;
+  const notIn = ev.registrations.filter(r=>!r.checkedIn).length;
+
+  el.innerHTML = `
+    <div class="page-header">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div class="page-title">Attendance Tracker</div>
+          <div class="page-sub">QR scan check-in and waitlist management</div>
+        </div>
+        <div>
+          <label class="form-label" style="margin-bottom:4px;">Select Event</label>
+          <select class="form-input" style="width:auto;" onchange="APP.selAttEvent=parseInt(this.value);renderAttendance()">
+            ${events.map(e=>`<option value="${e.id}" ${e.id===selId?'selected':''}>${e.name}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="grid-3" style="margin-bottom:1.5rem;">
+      <div class="metric"><div class="metric-label">Registered</div><div class="metric-val m-blue">${ev.registrations.length}</div><div class="metric-sub">of ${ev.capacity} capacity</div></div>
+      <div class="metric"><div class="metric-label">Checked In</div><div class="metric-val m-green">${checkedIn}</div><div class="metric-sub">${ev.registrations.length?Math.round(checkedIn/ev.registrations.length*100):0}% attendance</div></div>
+      <div class="metric"><div class="metric-label">Waitlist</div><div class="metric-val m-amber">${ev.waitlist.length}</div><div class="metric-sub">Pending admission</div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn ${APP.attTab==='scan'?'active':''}" onclick="APP.attTab='scan';renderAttendance()">QR Scan</button>
+      <button class="tab-btn ${APP.attTab==='list'?'active':''}" onclick="APP.attTab='list';renderAttendance()">Attendee List (${ev.registrations.length})</button>
+      <button class="tab-btn ${APP.attTab==='waitlist'?'active':''}" onclick="APP.attTab='waitlist';renderAttendance()">Waitlist (${ev.waitlist.length})</button>
+    </div>
+    ${APP.attTab==='scan' ? renderScanTab(ev) : APP.attTab==='list' ? renderAttList(ev) : renderAttWaitlist(ev)}
+  `;
+}
+
+function renderScanTab(ev) {
+  return `
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">QR Code Check-In</div>
+        <div class="scan-box">
+          <div class="scan-animate"><div class="scan-line"></div></div>
+          <div style="font-size:13px;font-weight:500;margin-bottom:6px;">Scanner Active</div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:14px;">Enter ticket ID to simulate scan</div>
+          <div style="display:flex;gap:8px;max-width:280px;margin:0 auto;">
+            <input class="form-input" id="scanInput" placeholder="Ticket ID e.g. EVT1-1000" style="flex:1;" onkeydown="if(event.key==='Enter')doScan(${ev.id})"/>
+            <button class="btn btn-primary" onclick="doScan(${ev.id})">Scan</button>
+          </div>
+          <div id="scanResult" style="margin-top:12px;min-height:24px;font-size:13px;font-weight:500;"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Quick Stats</div>
+        <div class="progress" style="height:10px;margin-bottom:8px;"><div class="progress-fill" style="width:${ev.registrations.length?Math.round(ev.registrations.filter(r=>r.checkedIn).length/ev.registrations.length*100):0}%;background:var(--green)"></div></div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:16px;">${ev.registrations.filter(r=>r.checkedIn).length} of ${ev.registrations.length} checked in</div>
+        <div class="divider"></div>
+        <div style="font-size:13px;margin-top:12px;">
+          <div class="reminder-row">
+            <span>Checked In</span><span style="color:var(--green);font-weight:500;">${ev.registrations.filter(r=>r.checkedIn).length}</span>
+          </div>
+          <div class="reminder-row">
+            <span>Not Arrived</span><span style="color:var(--amber);font-weight:500;">${ev.registrations.filter(r=>!r.checkedIn).length}</span>
+          </div>
+          <div class="reminder-row">
+            <span>Waitlist</span><span style="color:var(--text2);">${ev.waitlist.length}</span>
+          </div>
+        </div>
+        <button class="btn btn-sm" style="margin-top:12px;" onclick="exportCSV(${ev.id})">⬇ Export CSV</button>
+      </div>
+    </div>
+  `;
+}
+
+function doScan(evId) {
+  const input = document.getElementById('scanInput');
+  const ticketId = input.value.trim();
+  const ev = getEventById(evId);
+  const result = document.getElementById('scanResult');
+  if(!ticketId) { result.innerHTML = `<span style="color:var(--red)">Please enter a ticket ID</span>`; return; }
+  const reg = ev.registrations.find(r=>r.ticketId===ticketId);
+  if(!reg) {
+    result.innerHTML = `<span style="color:var(--red)">✗ Invalid ticket: ${ticketId}</span>`;
+    return;
+  }
+  if(reg.checkedIn) {
+    result.innerHTML = `<span style="color:var(--amber)">⚠ Already checked in: ${reg.name}</span>`;
+    return;
+  }
+  reg.checkedIn = true;
+  reg.checkInTime = new Date().toISOString();
+  result.innerHTML = `<span style="color:var(--green)">✓ Checked in: ${reg.name}</span>`;
+  input.value = '';
+  showNotif(`${reg.name} checked in successfully!`);
+}
+
+function renderAttList(ev) {
+  if(!ev.registrations.length) return `<div class="empty-state"><div class="icon">👥</div><p>No registrations yet</p></div>`;
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input type="text" placeholder="Search attendees..." id="attSearch" oninput="filterAttendees(${ev.id},this.value)"/>
+      </div>
+      <button class="btn btn-sm" onclick="exportCSV(${ev.id})">⬇ Export CSV</button>
+    </div>
+    <div class="card" id="attListWrap">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>Ticket ID</th><th>Registered</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="attTableBody">
+            ${ev.registrations.map(r=>`
+              <tr id="att-${r.ticketId}">
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="avatar" style="background:${avatarColor(r.name)};color:white;">${initials(r.name)}</div>
+                    <div>
+                      <div style="font-weight:500;">${r.name}</div>
+                      <div style="font-size:11px;color:var(--text3);">${r.email}</div>
+                    </div>
+                  </div>
+                </td>
+                <td style="font-family:var(--mono);font-size:12px;color:var(--accent);">${r.ticketId}</td>
+                <td style="font-size:12px;color:var(--text2);">${new Date(r.regTime).toLocaleDateString('en-IN')}</td>
+                <td>
+                  ${r.checkedIn
+                    ? `<div class="reminder-status"><div class="dot dot-green"></div><span class="status-checked">Checked In</span></div>`
+                    : `<div class="reminder-status"><div class="dot dot-amber"></div><span class="status-pending">Pending</span></div>`}
+                </td>
+                <td>
+                  ${!r.checkedIn
+                    ? `<button class="btn btn-xs btn-green" onclick="manualCheckIn('${r.ticketId}',${ev.id})">Check In</button>`
+                    : `<span style="font-size:11px;color:var(--text3);">${new Date(r.checkInTime).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span>`}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function filterAttendees(evId, search) {
+  const ev = getEventById(evId);
+  const filtered = ev.registrations.filter(r=>r.name.toLowerCase().includes(search.toLowerCase())||r.ticketId.toLowerCase().includes(search.toLowerCase()));
+  document.getElementById('attTableBody').innerHTML = filtered.map(r=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar" style="background:${avatarColor(r.name)};color:white;">${initials(r.name)}</div><div><div style="font-weight:500;">${r.name}</div><div style="font-size:11px;color:var(--text3);">${r.email}</div></div></div></td>
+      <td style="font-family:var(--mono);font-size:12px;color:var(--accent);">${r.ticketId}</td>
+      <td style="font-size:12px;color:var(--text2);">${new Date(r.regTime).toLocaleDateString('en-IN')}</td>
+      <td>${r.checkedIn?`<div class="reminder-status"><div class="dot dot-green"></div><span class="status-checked">Checked In</span></div>`:`<div class="reminder-status"><div class="dot dot-amber"></div><span class="status-pending">Pending</span></div>`}</td>
+      <td>${!r.checkedIn?`<button class="btn btn-xs btn-green" onclick="manualCheckIn('${r.ticketId}',${evId})">Check In</button>`:`<span style="font-size:11px;color:var(--text3);">${new Date(r.checkInTime).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span>`}</td>
+    </tr>
+  `).join('');
+}
+
+function manualCheckIn(ticketId, evId) {
+  const ev = getEventById(evId);
+  const reg = ev.registrations.find(r=>r.ticketId===ticketId);
+  if(!reg) return;
+  reg.checkedIn = true;
+  reg.checkInTime = new Date().toISOString();
+  showNotif(`${reg.name} checked in!`);
+  renderAttendance();
+}
+
+function renderAttWaitlist(ev) {
+  if(!ev.waitlist.length) return `<div class="empty-state"><div class="icon">🎉</div><p>No one on waitlist</p></div>`;
+  return `
+    <div class="card">
+      <div class="card-title">Waitlist — Admit Students</div>
+      ${ev.waitlist.map((w,i)=>`
+        <div class="waitlist-item">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="waitlist-pos">#${i+1}</div>
+            <div class="avatar" style="background:${avatarColor(w.name)};color:white;">${initials(w.name)}</div>
+            <div>
+              <div style="font-size:14px;font-weight:500;">${w.name}</div>
+              <div style="font-size:11px;color:var(--text3);">Joined ${new Date(w.joinTime).toLocaleDateString('en-IN')}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-green" onclick="admitFromWaitlist('${w.studentId}',${ev.id})">Admit ✓</button>
+            <button class="btn btn-sm btn-red" onclick="removeFromWaitlist('${w.studentId}',${ev.id})">Remove</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function admitFromWaitlist(studentId, evId) {
+  const ev = getEventById(evId);
+  const idx = ev.waitlist.findIndex(w=>w.studentId===studentId);
+  if(idx===-1) return;
+  const w = ev.waitlist.splice(idx,1)[0];
+  ev.registrations.push({...w, regTime:new Date().toISOString(), checkedIn:false, checkInTime:null, ticketId:genTicketId(ev.id)});
+  showNotif(`${w.name} admitted from waitlist!`);
+  renderAttendance();
+}
+
+function removeFromWaitlist(studentId, evId) {
+  const ev = getEventById(evId);
+  const w = ev.waitlist.find(w=>w.studentId===studentId);
+  ev.waitlist = ev.waitlist.filter(w=>w.studentId!==studentId);
+  showNotif(`${w.name} removed from waitlist`);
+  renderAttendance();
+}
+
+function exportCSV(evId) {
+  const ev = getEventById(evId);
+  const rows = [['Name','Email','Phone','Ticket ID','Registered','Checked In','Check-in Time']];
+  ev.registrations.forEach(r=>rows.push([r.name,r.email,r.phone||'',r.ticketId,r.regTime,r.checkedIn?'Yes':'No',r.checkInTime||'']));
+  const csv = rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ev.name.replace(/\s+/g,'_')+'_attendance.csv'; a.click();
+  showNotif('CSV exported!');
+}
+
+// ===================== CONFIRM DIALOG =====================
+function showConfirm(title, msg, cb) {
+  APP.confirmCB = cb;
+  document.getElementById('confirmModalContent').innerHTML = `
+    <div class="modal-header"><div class="modal-title">${title}</div><button class="modal-close" onclick="closeModal('confirmModal')">✕</button></div>
+    <div class="modal-body"><p style="font-size:13px;color:var(--text2);">${msg}</p></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn btn-red" onclick="APP.confirmCB&&APP.confirmCB();closeModal('confirmModal')">Confirm</button>
+    </div>
+  `;
+  openModal('confirmModal');
+}
+
+// ===================== INIT =====================
+renderNav();
+renderPage();
+</script>
+</body>
+</html>
